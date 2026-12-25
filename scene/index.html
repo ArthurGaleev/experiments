@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Blueprint apartment in 3D · Photo2Plan</title>
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+<header class="p2p-header"><div class="p2p-bar">
+<a class="p2p-brand" href="../index.html">
+<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+<path d="M2 2h24v24H2V2m12 0v9m0 5v10M2 14h6m11 0h7"/></svg>Photo2Plan</a>
+<nav class="p2p-nav" aria-label="Main"><a href="../index.html" aria-current="page">Plan</a><a href="../methods/index.html">Methods</a><a href="../results/index.html">Benchmarks</a></nav>
+<div class="p2p-end"><a id="drawing" href="../plan/index.html">2D plan ↗</a><a class="also" id="linked" href="../linked/index.html">2D + 3D ↗</a></div></div></header>
+<main>
+<section id="scene" aria-label="3D reconstruction">
+<div id="stage">
+<canvas tabindex="0" aria-label="3D reconstruction. Drag to rotate, scroll to zoom, right-drag to pan. Double-click to highlight a surface in context. F to fit. Left and right arrows cycle through photos. Escape goes back."></canvas>
+<div id="markers" aria-hidden="true"></div>
+<div id="state" role="status">Loading 3D…</div>
+<div class="strip">
+<div class="join" id="views"><button data-view="angle">Orbit</button><button data-view="over">Overhead</button><button data-view="eye" disabled>Photo view</button><button data-view="walk" title="First-person view from a selected or nearby camera">Walk</button></div>
+<div class="join" id="modes" aria-label="Surface appearance"><button data-mode="skin" aria-pressed="true">Textured</button><button data-mode="solid">Untextured</button><button data-mode="dots">Points</button><button data-mode="source">By photo</button></div>
+</div>
+<div class="base">
+<span id="hint">Drag to rotate · Scroll to zoom · Double-click to highlight</span>
+<button id="fit" title="Fit the visible scene (F)">Fit</button>
+<button id="cameras" title="Show other cameras and tap an outline to highlight its surface (C)" aria-pressed="false">Cameras</button>
+<button id="expand" title="Expand or restore the viewer (Shift+F)" aria-pressed="false">Expand</button>
+</div>
+</div>
+<div class="below">
+<label>Cut height <input type="range" id="height" min="0" max="100" value="68"> <output id="value">68%</output></label>
+<div id="size" hidden>
+<label>Size <input type="range" id="dot" min="1" max="7" step="0.5" value="3"></label>
+<button id="full" title="Load 4.2 million points (63 MB)" aria-pressed="false">All points</button>
+</div>
+<span id="count"></span>
+</div>
+<p id="cloudStatus" role="status"></p>
+</section>
+<aside>
+<span class="eyebrow">LoopMap · 3D reconstruction</span>
+<h1>Blueprint apartment</h1>
+<p id="surface" aria-live="polite">Original photographs on the mesh.</p>
+<div class="line"><h3 id="sourceTitle">Source photos</h3><button id="all">Show all</button></div>
+<div id="photos"></div>
+<p id="selection" role="status">Select a photo to inspect its surface.</p>
+<div id="inspect" hidden>
+<button id="prev" aria-label="Previous photo">←</button>
+<button id="original" title="Open the original photo (O)">Original</button>
+<button id="context" aria-pressed="false">Show context</button>
+<button id="next" aria-label="Next photo">→</button>
+</div>
+<div id="downloads"><a id="mesh" href="k4/textured.glb" download>Textured GLB</a><a id="cloud" download href="k4/blueprint.ply">PLY · 63 MB</a></div>
+<div class="note"><strong>Metric scale is unknown.</strong> The room positions are estimates. This view uses the original four-pass LoopMap settings from the 2D plan.</div>
+<div class="cameraKey" role="group" aria-label="Camera outlines">
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path id="cameraShape" d="M4 12 15 5l5 3v10l-5 1L4 12l16-4M4 12l16 6M15 5v14"/></svg>Highlighted</span>
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cameraShape"/></svg>Other cameras</span>
+  <button id="openGuide" aria-haspopup="dialog" aria-controls="guide">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6v.3"/></svg>Guide
+  </button>
+</div>
+</aside>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle" closedby="any">
+  <form method="dialog"><h2 id="guideTitle">3D guide</h2><button autofocus>Close</button></form>
+  <div class="guideBody">
+    <p><strong>Trace a surface.</strong> Tap a camera or double-click a surface to highlight its photo. <b>Isolate</b> hides the surroundings. <b>Photo view</b> moves to the camera.</p>
+    <p><strong>Check the mesh.</strong> Both finishes use the same geometry. Lower <b>Cut height</b> to see inside. Gaps can mean missing data, and overlapping walls can signal a placement error.</p>
+    <div class="shortcuts">
+      <div>
+        <h3>Orbit</h3>
+        <dl>
+          <dt>Rotate</dt><dd>Drag</dd>
+          <dt>Pan</dt><dd>Right-drag</dd>
+          <dt>Zoom</dt><dd>Scroll or pinch</dd>
+          <dt>Center</dt><dd><kbd>Shift</kbd> + double-click</dd>
+          <dt>Fit</dt><dd><kbd>F</kbd></dd>
+          <dt>Expand</dt><dd><kbd>Shift</kbd> + <kbd>F</kbd></dd>
+          <dt>Overhead</dt><dd><kbd>T</kbd></dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Photos</h3>
+        <dl>
+          <dt>Previous / next</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
+          <dt>Cameras</dt><dd><kbd>C</kbd></dd>
+          <dt>Original</dt><dd><kbd>O</kbd></dd>
+        </dl>
+        <h3>Walk</h3>
+        <dl>
+          <dt>Move</dt><dd><kbd>WASD</kbd> or arrows</dd>
+          <dt>Down / up</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd>
+          <dt>Faster</dt><dd><kbd>Shift</kbd></dd>
+        </dl>
+      </div>
+    </div>
+    <p>In <b>Walk</b>, drag to look around. You can pass through walls. <kbd>Esc</kbd> takes you back.</p>
+    <p class="sourceNote">LoopMap used only the 23 photos, including ten split manually from five collages. <b>All points</b> restores full height and loads <span id="detail">every depth sample</span>.</p>
+  </div>
+</dialog>
+<dialog id="expanded" aria-label="Expanded 3D reconstruction"></dialog>
+<dialog id="photo" aria-labelledby="photoName">
+<div class="photoHead"><strong id="photoName"></strong><button id="closePhoto" autofocus>Close</button></div>
+<img id="sourceImage" alt="">
+<div class="photoActions">
+<button id="photoPrev" aria-label="Previous original photo">←</button>
+<button id="fromCamera">View from camera</button>
+<button id="photoNext" aria-label="Next original photo">→</button>
+</div>
+</dialog>
+<script type="module" src="index.js"></script>
+</body>
+</html>

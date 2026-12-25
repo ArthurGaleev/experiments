@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmarks · Photo2Plan</title>
+<style>:root {
+  --p2p-ink:#14362f; --p2p-muted:#516861; --p2p-green:#006853;
+  --p2p-paper:#f3f5f0; --p2p-card:#fffefa; --p2p-edge:#d6e0d8;
+  --p2p-night:#102621; --p2p-pale:#daeadc; --p2p-accent:#e19c32;
+}
+header.p2p-header {
+  display:block; position:static; margin:0; padding:0; height:auto; width:100%;
+  color:var(--p2p-ink); background:var(--p2p-card); border:0; border-bottom:1px solid var(--p2p-edge);
+  font:14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.p2p-header .p2p-bar,.p2p-header .p2p-brand,.p2p-header .p2p-nav,.p2p-header a,.p2p-header .p2p-end {
+  display:flex; align-items:center; min-width:0; box-sizing:border-box;
+}
+.p2p-header .p2p-bar {
+  width:95%; max-width:var(--p2p-width,1880px); margin:auto; min-height:58px; gap:clamp(24px,4vw,60px);
+}
+.p2p-header a {text-decoration:none; white-space:nowrap; color:var(--p2p-green)}
+.p2p-header a:focus-visible {outline:3px solid var(--p2p-accent);outline-offset:2px}
+.p2p-header .p2p-brand {gap:9px;font-size:20px;font-weight:660;letter-spacing:-.04em;color:var(--p2p-ink)}
+.p2p-header .p2p-brand svg {fill:none;stroke:var(--p2p-green);stroke-width:2.1;flex:none}
+.p2p-header .p2p-nav {
+  align-self:stretch; gap:clamp(14px,2vw,32px); flex-wrap:nowrap; background:none; border:0; flex:none; padding:0; margin:0;
+}
+.p2p-header .p2p-nav a {
+  align-self:stretch; margin:0 0 -1px; padding:0; border:0; border-radius:0; border-block:3px solid transparent;
+  font-size:14px; font-weight:550; color:var(--p2p-muted);
+}
+.p2p-header .p2p-nav a:hover,.p2p-header .p2p-nav a[aria-current] {color:var(--p2p-green)}
+.p2p-header .p2p-nav a[aria-current] {border-bottom-color:currentColor;font-weight:650}
+.p2p-header .p2p-end {margin-left:auto;gap:18px}
+.p2p-header .p2p-end a {gap:6px;color:var(--p2p-green);font-size:13px;font-weight:600}
+.p2p-header .p2p-end a:hover {text-decoration:underline;text-underline-offset:3px}
+@media (max-width:740px) {
+ .p2p-header .p2p-bar {flex-wrap:wrap;gap:0 12px;width:94%;padding-top:10px}
+ .p2p-header .p2p-nav {order:3;flex:1 1 100%;height:40px;justify-content:space-between;gap:4px}
+ .p2p-header .p2p-nav a,.p2p-header .p2p-end a {font-size:13px}
+ .p2p-header .p2p-brand {font-size:18px;gap:6px}
+ .p2p-header .p2p-brand svg {width:22px;height:22px}
+ .p2p-header .p2p-end {gap:12px}
+}
+@media(max-width:420px){.p2p-header .p2p-end .also {display:none}}
+@media print {header.p2p-header {display:none}}
+
+:root {
+  color-scheme:light;--p2p-width:1320px;
+  --ink:var(--p2p-ink);--muted:var(--p2p-muted);--green:var(--p2p-green);
+  --edge:var(--p2p-edge);--paper:var(--p2p-paper);--card:var(--p2p-card);
+  color:var(--ink);background:var(--paper);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body,main :is(h1,h2,p,dl,dd){margin:0}
+main,main *{box-sizing:border-box}
+main [hidden]{display:none!important}
+main {max-width:var(--p2p-width);width:95%;margin:auto;padding:clamp(20px,2vw,30px) 0 36px;
+  font-variant-numeric:tabular-nums}
+main :focus-visible{outline:3px solid var(--p2p-accent);outline-offset:3px}
+main section{scroll-margin-top:16px}
+main :is(h1,h2){line-height:1.2;font-weight:655;letter-spacing:-.035em;text-wrap:balance}
+main h1{font-size:clamp(25px,2.4vw,32px);letter-spacing:-.042em}
+main h2{font-size:21px}
+main :is(p,dd){color:var(--muted)}
+main a{color:var(--green);text-decoration:none;font-weight:595}
+main a:hover{text-decoration:underline;text-underline-offset:3px}
+.eyebrow{font-size:11px;font-weight:680;line-height:1.3;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--green);margin-bottom:5px}
+.page-title,.toolbar,.breakdown,.tabs,.legend,.page-title nav{display:flex;align-items:center;
+  flex-wrap:wrap;gap:9px 14px}
+.page-title{justify-content:space-between;margin-bottom:20px}
+.page-title nav{gap:20px;font-size:13px}
+.sheet{border:1px solid var(--edge);background:var(--card);border-radius:16px;
+  min-width:0;padding:clamp(18px,2vw,26px)}
+main button{appearance:none;font:inherit;font-size:13px;font-weight:570;line-height:1.2;
+  color:var(--muted);padding:6px 11px;min-height:30px;border-radius:7px;
+  margin:0;cursor:pointer;white-space:nowrap;border:1px solid transparent;
+  background:transparent;transition:background .12s,color .12s}
+main button:hover{background:#e6ede3;color:var(--ink)}
+.toggle{display:inline-flex;gap:1px;border:1px solid var(--edge);padding:3px;
+  border-radius:10px;background:var(--paper)}
+.toggle button[aria-pressed=true]{color:var(--ink);background:var(--card);
+  border-color:#c7d5c9;box-shadow:0 1px 3px #203c2810}
+#sample{margin:12px 0 15px}
+.breakdown{border-top:1px solid var(--edge);padding:12px 0;justify-content:space-between}
+.tabs{gap:4px}
+.tabs button{min-height:33px;padding-inline:10px}
+.tabs button[aria-pressed=true]{background:#e7f2ec;color:#115846}
+.legend{font-size:12px;line-height:1.4;color:var(--muted);gap:9px;flex-wrap:nowrap}
+.legend span:first-child{display:flex;gap:2px;flex:none}
+.legend i{width:18px;height:12px;border-radius:2px;background:var(--shade)}
+[data-rank="1"]{--shade:#aadcc6}
+[data-rank="2"]{--shade:#d0ebdd}
+[data-rank="3"]{--shade:#eaf5ed}
+.scroll{overflow:auto;border:1px solid var(--edge);border-radius:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;line-height:1.35;text-align:right}
+th,td{padding:9px 12px;border-bottom:1px solid #e4eae4;vertical-align:middle;white-space:nowrap}
+thead th{font-size:12px;color:var(--muted);font-weight:610;background:#f0f4ef}
+th[scope=colgroup]{text-align:center;border-left:1px solid var(--edge)}
+th.left,th[scope=row],th[scope=rowgroup]{text-align:left}
+th[scope=rowgroup]{font-size:13px;font-weight:580;vertical-align:top;background:#f8f9f6;
+  color:var(--muted);border-right:1px solid var(--edge)}
+th[scope=row]{color:var(--green);font-weight:575}
+th[scope=row] span{display:inline-block;width:28px;font-size:12px;color:var(--muted)}
+tbody+tbody tr:first-child>*{border-top:1px solid #bdcdc4}
+tbody:last-child tr:last-child>*,tbody:last-child th[rowspan]{border-bottom:0}
+tbody tr:hover>:not([scope=rowgroup]){background-color:#f5f9f5}
+tbody td:first-of-type{font-weight:640}
+td.incomplete{color:#954927;font-weight:600}
+td[data-rank]{position:relative;isolation:isolate}
+td[data-rank]::before{content:"";position:absolute;inset:3px 2px;z-index:-1;
+  background:var(--shade);border-radius:3px;pointer-events:none}
+.notes{display:grid;gap:5px;margin-top:14px;font-size:13px}
+.notes b{color:var(--ink);font-weight:610}
+.reading,.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.reading{padding:25px clamp(14px,2vw,26px);column-gap:clamp(28px,4.5vw,72px)}
+.reading h2{font-size:16px;letter-spacing:-.02em;margin-bottom:6px}
+.guide dl{display:grid;grid-template-columns:auto 1fr;margin:16px 0 6px}
+.guide dt,.guide dd{padding:13px 0;border-top:1px solid var(--edge)}
+.guide dt{font-weight:610;padding-right:18px}
+.guide a{font-size:13px}
+@media(max-width:1080px){
+  th,td{padding:9px}
+  thead th{white-space:normal;text-wrap:balance;vertical-align:bottom}
+  th[scope=rowgroup]{white-space:normal;max-width:124px}
+  th[scope=row]{white-space:normal;min-width:110px;max-width:155px}
+}
+@media(max-width:860px){
+  .guide,.reading{grid-template-columns:1fr}
+  th[scope=rowgroup]{font-size:12px;padding:6px 8px;max-width:none;border-right:0;color:var(--ink)}
+  th[scope=row],thead .left{position:sticky;left:0;z-index:1}
+  th[scope=row]{background:var(--card)}
+  .breakdown{align-items:start;flex-direction:column}
+}
+@media(max-width:630px){
+  .sheet{padding:14px;border-radius:12px}
+  main{width:94%}
+  main button{font-size:12px;padding:6px 9px}
+  .toolbar{gap:8px}
+  .tabs{gap:2px}
+  .tabs button{padding-inline:6px}
+  #sample{font-size:13px}
+  th,td{font-size:12px;padding:7px 6px}
+  thead th{font-size:11.5px}
+  th[scope=row]{min-width:95px;max-width:116px}
+  th[scope=row] span{width:21px}
+  .guide dl{display:block}
+  .guide dt{padding-bottom:3px}
+  .guide dd{border:0;padding-top:0}
+}
+@media(max-width:380px){
+  .tabs button,main button{padding-inline:4px}
+}
+@media print{
+  .scroll{overflow:visible}
+  .legend i,td[data-rank]::before{print-color-adjust:exact}
+  main{width:100%}
+  th,td{font-size:10px;padding:4px}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="p2p-header"><div class="p2p-bar">
+<a class="p2p-brand" href="../index.html">
+<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+<path d="M2 2h24v24H2V2m12 0v9m0 5v10M2 14h6m11 0h7"/></svg>Photo2Plan</a>
+<nav class="p2p-nav" aria-label="Main"><a href="../index.html">Plan</a><a href="../methods/index.html">Methods</a><a href="../results/index.html" aria-current="page">Benchmarks</a></nav>
+<div class="p2p-end"><a href="https://github.com/ArthurGaleev/experiments">GitHub ↗</a></div></div></header>
+<main id="results">
+  <div class="page-title">
+    <div>
+      <div class="eyebrow">Benchmarks · Eight homes</div>
+      <h1>Whole-floor comparison</h1>
+    </div>
+    <nav aria-label="Comparison guide">
+      <a href="#pipelines">Pipelines ↓</a>
+      <a href="#metrics">Metrics ↓</a>
+    </nav>
+  </div>
+  <section class="sheet" aria-label="Eight-home results">
+    <div class="toolbar">
+      <div class="toggle" role="group" aria-label="Dataset">
+        <button data-dataset="ZInD">ZInD</button>
+        <button data-dataset="Structured3D">Structured3D</button>
+      </div>
+      <div class="toggle" id="counts" role="group" aria-label="Photos per home">
+        <button data-budget="4">4</button>
+        <button data-budget="8">8</button>
+        <button data-budget="16">16</button>
+        <button data-budget="all">All photos</button>
+      </div>
+      <div class="toggle" role="group" aria-label="Comparison">
+        <button data-compare="pipelines">Compare pipelines</button>
+        <button data-compare="agents">Compare models</button>
+      </div>
+    </div>
+    <p id="sample" aria-live="polite"></p>
+    <div class="breakdown">
+      <div class="tabs" role="group" aria-label="Metrics">
+        <button data-report="scores">Scores</button>
+        <button data-report="rooms">Rooms &amp; access</button>
+        <button data-report="photos">Across counts</button>
+      </div>
+      <div class="legend">
+        <span aria-hidden="true"><i data-rank="1"></i><i data-rank="2"></i><i data-rank="3"></i></span>
+        <span id="ranking"></span>
+      </div>
+    </div>
+    <div class="scroll" role="region" aria-label="Comparison table" tabindex="0">
+      <table id="comparison" aria-describedby="sample notes"></table>
+    </div>
+    <noscript>Enable JavaScript to compare scores by dataset and photo count.</noscript>
+    <div class="notes" id="notes">
+      <p id="explanation"></p>
+      <p><b>Direct results.</b> Of 480 agent drawings, 475 passed validation. The five invalid drawings count as empty. No fallback replaces them.</p>
+    </div>
+  </section>
+  <section class="reading" aria-label="How to interpret these results">
+    <div>
+      <h2>Effect of camera geometry</h2>
+      <p>With all photos, camera geometry improved mean room overlap for all three models on both datasets. With four photos on ZInD, both Astra models did better with photos alone.</p>
+    </div>
+    <div>
+      <h2>Sample and photo order</h2>
+      <p>We chose four homes per dataset before scoring. We sorted photos by image content and reversed the list for every method. Larger sets retained the earlier views. These eight examples cannot establish a general ranking on property listings.</p>
+    </div>
+  </section>
+  <div class="guide">
+    <section class="sheet" id="pipelines">
+      <div class="eyebrow">Pipelines</div>
+      <h2>Inputs and decisions</h2>
+      <dl>
+        <dt>T1 · Global plan</dt><dd>LoopMap estimates camera geometry. A U-Net predicts rooms from sightlines, then a fixed rule proposes connections.</dd>
+        <dt>T2 · Local check</dt><dd>Test one camera correction against another photo. T2 tied T1 on room overlap for all 32 inputs.</dd>
+        <dt>A1 · Photos alone</dt><dd>The model studies the photos, drafts a plan and revises it after a drawing check.</dd>
+        <dt>A2 · Geometry</dt><dd>Add camera positions and sampled distances from two photo orders. The model draws the plan.</dd>
+        <dt>A3 · Plan review</dt><dd>Add T1 plans in both orders, sightlines and possible edits. The model can keep, revise or replace the plan.</dd>
+        <dt>A4 · Active check</dt><dd>The model can choose one local measurement before revising the A3 draft.</dd>
+        <dt>F · Fixed query</dt><dd>A fixed rule chooses the measurement for the same draft. The two revisions can differ even if neither check finds a correction.</dd>
+      </dl>
+      <a href="../methods/index.html">Reconstruction methods →</a>
+    </section>
+    <section class="sheet" id="metrics">
+      <div class="eyebrow">Metrics</div>
+      <h2>Score definitions</h2>
+      <dl>
+        <dt>Room IoU</dt><dd>Rotate and translate the entire plan once, keeping scale fixed. Sum matched rooms’ intersection over union and divide by the larger room count. Each home contributes equally.</dd>
+        <dt>Room F1</dt><dd>Combine precision and recall for room matches above 50% overlap. Missing and extra rooms reduce the score.</dd>
+        <dt>Placed</dt><dd>A photo earns credit in its true room only if that room has an unambiguous match above 50% overlap.</dd>
+        <dt>Links</dt><dd>Count known connections found between correctly matched rooms. Multiple openings between the same rooms count once.</dd>
+        <dt>Openings</dt><dd>Also require a matching photo on each side and a site within 40 cm and 15° of the reference. Both columns use all known links.</dd>
+        <dt>Valid</dt><dd>Drawings that pass format and structure checks. Even a valid plan can misplace rooms or block a route.</dd>
+        <dt>Min / home</dt><dd>Mean standalone minutes including required local and model work. Methods share computations, so adding rows overstates elapsed time.</dd>
+      </dl>
+      <a href="#results">Back to results ↑</a>
+    </section>
+  </div>
+</main>
+<script id="scores" type="application/json">{"ZInD":{"4":{"photos":16,"links":36,"eligible":6,"hidden":27,"positions":16,"rows":{"T1":{"iou":0.115,"f1":17.0,"placed":7,"links":1,"openings":1,"valid":4,"minutes":0.1,"footprint":0.486,"error":45.7,"missed":36,"extra":7,"hidden":0,"route":1,"first":7},"T2":{"iou":0.115,"f1":17.0,"placed":7,"links":1,"openings":1,"valid":4,"minutes":0.2,"footprint":0.486,"error":45.7,"missed":36,"extra":7,"hidden":0,"route":1,"first":7},"astra63.A1":{"iou":0.291,"f1":40.3,"placed":4,"links":1,"openings":0,"valid":4,"minutes":8.8,"footprint":0.616,"error":32.2,"missed":29,"extra":13,"hidden":3,"route":3,"first":4},"astra63.A2":{"iou":0.178,"f1":12.1,"placed":2,"links":0,"openings":0,"valid":4,"minutes":13.4,"footprint":0.602,"error":28.7,"missed":36,"extra":20,"hidden":1,"route":4,"first":2},"astra63.A3":{"iou":0.224,"f1":27.5,"placed":4,"links":1,"openings":0,"valid":4,"minutes":16.7,"footprint":0.568,"error":36.0,"missed":32,"extra":16,"hidden":3,"route":4,"first":4},"astra63.A4":{"iou":0.191,"f1":20.9,"placed":3,"links":0,"openings":0,"valid":4,"minutes":17.0,"footprint":0.572,"error":34.4,"missed":34,"extra":18,"hidden":2,"route":4,"first":3},"astra63.fixed":{"iou":0.2,"f1":20.9,"placed":2,"links":0,"openings":0,"valid":4,"minutes":17.7,"footprint":0.569,"error":34.7,"missed":34,"extra":18,"hidden":2,"route":4,"first":2},"astra6.A1":{"iou":0.18,"f1":17.5,"placed":3,"links":0,"openings":0,"valid":4,"minutes":5.6,"footprint":0.507,"error":42.6,"missed":36,"extra":19,"hidden":1,"route":4,"first":3},"astra6.A2":{"iou":0.103,"f1":6.3,"placed":1,"links":0,"openings":0,"valid":4,"minutes":10.3,"footprint":0.531,"error":40.4,"missed":38,"extra":19,"hidden":0,"route":4,"first":1},"astra6.A3":{"iou":0.173,"f1":16.3,"placed":3,"links":0,"openings":0,"valid":4,"minutes":7.9,"footprint":0.562,"error":38.2,"missed":36,"extra":17,"hidden":0,"route":4,"first":3},"astra6.A4":{"iou":0.17,"f1":16.6,"placed":3,"links":0,"openings":0,"valid":4,"minutes":8.8,"footprint":0.53,"error":41.2,"missed":35,"extra":16,"hidden":0,"route":4,"first":3},"astra6.fixed":{"iou":0.114,"f1":11.6,"placed":2,"links":0,"openings":0,"valid":4,"minutes":8.0,"footprint":0.516,"error":41.9,"missed":36,"extra":17,"hidden":0,"route":4,"first":2},"sol.A1":{"iou":0.093,"f1":6.3,"placed":2,"links":0,"openings":0,"valid":4,"minutes":1.4,"footprint":0.472,"error":46.1,"missed":38,"extra":19,"hidden":0,"route":4,"first":2},"sol.A2":{"iou":0.194,"f1":16.1,"placed":2,"links":0,"openings":0,"valid":4,"minutes":2.2,"footprint":0.549,"error":39.1,"missed":36,"extra":18,"hidden":0,"route":4,"first":2},"sol.A3":{"iou":0.097,"f1":9.6,"placed":1,"links":1,"openings":0,"valid":4,"minutes":1.9,"footprint":0.507,"error":40.8,"missed":37,"extra":17,"hidden":0,"route":4,"first":1},"sol.A4":{"iou":0.088,"f1":3.3,"placed":1,"links":0,"openings":0,"valid":4,"minutes":2.0,"footprint":0.548,"error":38.7,"missed":39,"extra":19,"hidden":0,"route":4,"first":1},"sol.fixed":{"iou":0.165,"f1":8.3,"placed":0,"links":0,"openings":0,"valid":4,"minutes":2.0,"footprint":0.548,"error":35.8,"missed":38,"extra":18,"hidden":0,"route":4,"first":0}}},"8":{"photos":32,"links":36,"eligible":16,"hidden":16,"positions":29,"rows":{"T1":{"iou":0.157,"f1":17.2,"placed":9,"links":1,"openings":0,"valid":4,"minutes":0.2,"footprint":0.593,"error":30.4,"missed":35,"extra":14,"hidden":0,"route":0,"first":4},"T2":{"iou":0.157,"f1":17.2,"placed":9,"links":1,"openings":0,"valid":4,"minutes":0.7,"footprint":0.593,"error":30.4,"missed":35,"extra":14,"hidden":0,"route":0,"first":4},"astra63.A1":{"iou":0.202,"f1":4.5,"placed":2,"links":0,"openings":0,"valid":4,"minutes":16.7,"footprint":0.686,"error":17.6,"missed":39,"extra":30,"hidden":0,"route":4,"first":1},"astra63.A2":{"iou":0.172,"f1":6.5,"placed":1,"links":0,"openings":0,"valid":4,"minutes":19.3,"footprint":0.692,"error":14.3,"missed":37,"extra":30,"hidden":0,"route":4,"first":1},"astra63.A3":{"iou":0.293,"f1":38.0,"placed":10,"links":0,"openings":0,"valid":4,"minutes":18.8,"footprint":0.684,"error":18.6,"missed":29,"extra":20,"hidden":0,"route":4,"first":4},"astra63.A4":{"iou":0.294,"f1":37.9,"placed":11,"links":0,"openings":0,"valid":4,"minutes":21.0,"footprint":0.681,"error":19.0,"missed":29,"extra":19,"hidden":0,"route":4,"first":4},"astra63.fixed":{"iou":0.275,"f1":32.1,"placed":9,"links":0,"openings":0,"valid":4,"minutes":20.3,"footprint":0.706,"error":19.8,"missed":31,"extra":22,"hidden":0,"route":4,"first":4},"astra6.A1":{"iou":0.117,"f1":2.4,"placed":0,"links":0,"openings":0,"valid":4,"minutes":7.7,"footprint":0.585,"error":31.7,"missed":39,"extra":26,"hidden":0,"route":4,"first":0},"astra6.A2":{"iou":0.246,"f1":24.7,"placed":7,"links":0,"openings":0,"valid":4,"minutes":12.9,"footprint":0.676,"error":22.2,"missed":32,"extra":19,"hidden":0,"route":4,"first":2},"astra6.A3":{"iou":0.188,"f1":9.5,"placed":3,"links":0,"openings":0,"valid":4,"minutes":11.8,"footprint":0.609,"error":30.2,"missed":37,"extra":24,"hidden":0,"route":4,"first":2},"astra6.A4":{"iou":0.192,"f1":9.4,"placed":3,"links":0,"openings":0,"valid":4,"minutes":12.0,"footprint":0.609,"error":30.2,"missed":37,"extra":25,"hidden":0,"route":4,"first":2},"astra6.fixed":{"iou":0.192,"f1":9.4,"placed":3,"links":0,"openings":0,"valid":4,"minutes":11.6,"footprint":0.609,"error":30.2,"missed":37,"extra":25,"hidden":0,"route":4,"first":2},"sol.A1":{"iou":0.208,"f1":14.4,"placed":4,"links":0,"openings":0,"valid":4,"minutes":2.2,"footprint":0.586,"error":25.9,"missed":36,"extra":26,"hidden":0,"route":4,"first":2},"sol.A2":{"iou":0.224,"f1":17.0,"placed":4,"links":0,"openings":0,"valid":4,"minutes":3.2,"footprint":0.655,"error":23.6,"missed":34,"extra":24,"hidden":0,"route":4,"first":2},"sol.A3":{"iou":0.164,"f1":12.5,"placed":4,"links":1,"openings":0,"valid":4,"minutes":3.1,"footprint":0.613,"error":21.5,"missed":36,"extra":26,"hidden":0,"route":4,"first":2},"sol.A4":{"iou":0.199,"f1":14.2,"placed":3,"links":0,"openings":0,"valid":4,"minutes":4.0,"footprint":0.652,"error":20.7,"missed":36,"extra":26,"hidden":0,"route":3,"first":2},"sol.fixed":{"iou":0.16,"f1":4.9,"placed":1,"links":0,"openings":0,"valid":4,"minutes":3.3,"footprint":0.656,"error":17.8,"missed":38,"extra":28,"hidden":0,"route":4,"first":1}}},"16":{"photos":64,"links":36,"eligible":19,"hidden":13,"positions":35,"rows":{"T1":{"iou":0.308,"f1":34.6,"placed":22,"links":2,"openings":0,"valid":4,"minutes":0.5,"footprint":0.689,"error":13.5,"missed":30,"extra":23,"hidden":2,"route":0,"first":7},"T2":{"iou":0.308,"f1":34.6,"placed":22,"links":2,"openings":0,"valid":4,"minutes":1.0,"footprint":0.689,"error":13.5,"missed":30,"extra":23,"hidden":2,"route":0,"first":7},"astra63.A1":{"iou":0.254,"f1":21.8,"placed":12,"links":1,"openings":0,"valid":4,"minutes":25.4,"footprint":0.822,"error":4.9,"missed":29,"extra":32,"hidden":2,"route":2,"first":4},"astra63.A2":{"iou":0.491,"f1":62.5,"placed":33,"links":10,"openings":3,"valid":4,"minutes":27.6,"footprint":0.842,"error":12.7,"missed":15,"extra":18,"hidden":6,"route":2,"first":9},"astra63.A3":{"iou":0.365,"f1":35.2,"placed":19,"links":3,"openings":0,"valid":4,"minutes":26.4,"footprint":0.8,"error":5.1,"missed":26,"extra":28,"hidden":2,"route":4,"first":6},"astra63.A4":{"iou":0.478,"f1":56.4,"placed":30,"links":10,"openings":2,"valid":4,"minutes":27.3,"footprint":0.84,"error":5.9,"missed":17,"extra":19,"hidden":5,"route":4,"first":8},"astra63.fixed":{"iou":0.357,"f1":32.8,"placed":17,"links":3,"openings":0,"valid":4,"minutes":25.6,"footprint":0.788,"error":3.3,"missed":27,"extra":29,"hidden":2,"route":4,"first":5},"astra6.A1":{"iou":0.214,"f1":19.7,"placed":4,"links":1,"openings":0,"valid":4,"minutes":11.5,"footprint":0.652,"error":15.1,"missed":32,"extra":28,"hidden":0,"route":4,"first":1},"astra6.A2":{"iou":0.352,"f1":36.4,"placed":19,"links":0,"openings":0,"valid":4,"minutes":16.1,"footprint":0.77,"error":5.4,"missed":28,"extra":23,"hidden":2,"route":4,"first":6},"astra6.A3":{"iou":0.336,"f1":34.3,"placed":19,"links":1,"openings":0,"valid":4,"minutes":16.1,"footprint":0.72,"error":10.9,"missed":29,"extra":24,"hidden":1,"route":4,"first":6},"astra6.A4":{"iou":0.335,"f1":34.3,"placed":19,"links":1,"openings":0,"valid":4,"minutes":17.0,"footprint":0.72,"error":10.9,"missed":29,"extra":24,"hidden":1,"route":4,"first":6},"astra6.fixed":{"iou":0.332,"f1":29.3,"placed":17,"links":1,"openings":0,"valid":4,"minutes":15.9,"footprint":0.722,"error":11.9,"missed":31,"extra":26,"hidden":0,"route":4,"first":5},"sol.A1":{"iou":0.228,"f1":8.5,"placed":3,"links":0,"openings":0,"valid":4,"minutes":3.2,"footprint":0.702,"error":8.3,"missed":37,"extra":36,"hidden":0,"route":3,"first":1},"sol.A2":{"iou":0.179,"f1":19.6,"placed":9,"links":0,"openings":0,"valid":2,"minutes":4.7,"footprint":0.404,"error":51.4,"missed":34,"extra":13,"hidden":0,"route":2,"first":2},"sol.A3":{"iou":0.269,"f1":22.6,"placed":15,"links":0,"openings":0,"valid":4,"minutes":4.4,"footprint":0.696,"error":12.5,"missed":34,"extra":31,"hidden":0,"route":4,"first":5},"sol.A4":{"iou":0.185,"f1":15.3,"placed":7,"links":0,"openings":0,"valid":4,"minutes":4.9,"footprint":0.717,"error":11.6,"missed":33,"extra":30,"hidden":0,"route":4,"first":3},"sol.fixed":{"iou":0.278,"f1":24.4,"placed":13,"links":0,"openings":0,"valid":4,"minutes":4.6,"footprint":0.73,"error":7.9,"missed":32,"extra":29,"hidden":1,"route":4,"first":5}}},"all":{"photos":140,"links":36,"eligible":19,"hidden":13,"positions":35,"rows":{"T1":{"iou":0.471,"f1":59.4,"placed":75,"links":7,"openings":1,"valid":4,"minutes":1.7,"footprint":0.791,"error":5.9,"missed":18,"extra":23,"hidden":3,"route":0,"first":9},"T2":{"iou":0.471,"f1":59.4,"placed":75,"links":7,"openings":1,"valid":4,"minutes":3.2,"footprint":0.791,"error":5.9,"missed":18,"extra":23,"hidden":3,"route":0,"first":9},"astra63.A1":{"iou":0.441,"f1":54.8,"placed":72,"links":19,"openings":5,"valid":4,"minutes":31.0,"footprint":0.858,"error":3.2,"missed":13,"extra":19,"hidden":9,"route":4,"first":7},"astra63.A2":{"iou":0.605,"f1":72.2,"placed":92,"links":21,"openings":7,"valid":4,"minutes":41.8,"footprint":0.84,"error":15.3,"missed":8,"extra":14,"hidden":9,"route":3,"first":10},"astra63.A3":{"iou":0.586,"f1":71.4,"placed":88,"links":21,"openings":6,"valid":4,"minutes":35.4,"footprint":0.848,"error":13.4,"missed":8,"extra":15,"hidden":10,"route":3,"first":9},"astra63.A4":{"iou":0.594,"f1":71.5,"placed":92,"links":21,"openings":7,"valid":4,"minutes":36.1,"footprint":0.853,"error":13.1,"missed":8,"extra":15,"hidden":9,"route":3,"first":10},"astra63.fixed":{"iou":0.592,"f1":71.4,"placed":88,"links":21,"openings":6,"valid":4,"minutes":35.3,"footprint":0.85,"error":13.7,"missed":8,"extra":15,"hidden":10,"route":3,"first":10},"astra6.A1":{"iou":0.312,"f1":40.2,"placed":38,"links":3,"openings":1,"valid":4,"minutes":19.6,"footprint":0.728,"error":8.3,"missed":26,"extra":29,"hidden":2,"route":4,"first":5},"astra6.A2":{"iou":0.459,"f1":49.7,"placed":59,"links":10,"openings":2,"valid":4,"minutes":24.3,"footprint":0.8,"error":17.7,"missed":20,"extra":24,"hidden":4,"route":4,"first":7},"astra6.A3":{"iou":0.457,"f1":51.9,"placed":60,"links":9,"openings":3,"valid":4,"minutes":26.4,"footprint":0.81,"error":17.5,"missed":19,"extra":23,"hidden":4,"route":4,"first":7},"astra6.A4":{"iou":0.452,"f1":49.9,"placed":60,"links":9,"openings":4,"valid":4,"minutes":26.9,"footprint":0.806,"error":17.0,"missed":20,"extra":24,"hidden":4,"route":4,"first":7},"astra6.fixed":{"iou":0.465,"f1":53.7,"placed":60,"links":10,"openings":4,"valid":4,"minutes":26.3,"footprint":0.81,"error":17.5,"missed":18,"extra":22,"hidden":5,"route":4,"first":7},"sol.A1":{"iou":0.248,"f1":20.5,"placed":25,"links":2,"openings":0,"valid":4,"minutes":3.9,"footprint":0.716,"error":7.3,"missed":30,"extra":32,"hidden":2,"route":4,"first":5},"sol.A2":{"iou":0.494,"f1":57.0,"placed":79,"links":10,"openings":5,"valid":4,"minutes":7.6,"footprint":0.836,"error":4.7,"missed":17,"extra":19,"hidden":2,"route":3,"first":10},"sol.A3":{"iou":0.392,"f1":47.6,"placed":59,"links":8,"openings":2,"valid":3,"minutes":7.7,"footprint":0.666,"error":30.9,"missed":22,"extra":11,"hidden":2,"route":3,"first":7},"sol.A4":{"iou":0.509,"f1":60.5,"placed":79,"links":9,"openings":5,"valid":4,"minutes":7.6,"footprint":0.86,"error":7.7,"missed":17,"extra":17,"hidden":2,"route":4,"first":10},"sol.fixed":{"iou":0.483,"f1":56.0,"placed":75,"links":9,"openings":3,"valid":4,"minutes":7.4,"footprint":0.861,"error":4.2,"missed":18,"extra":18,"hidden":2,"route":3,"first":9}}}},"Structured3D":{"4":{"photos":16,"links":23,"eligible":4,"hidden":19,"positions":16,"rows":{"T1":{"iou":0.128,"f1":7.1,"placed":2,"links":0,"openings":0,"valid":4,"minutes":0.1,"footprint":0.427,"error":54.8,"missed":29,"extra":15,"hidden":0,"route":0,"first":2},"T2":{"iou":0.128,"f1":7.1,"placed":2,"links":0,"openings":0,"valid":4,"minutes":0.2,"footprint":0.427,"error":54.8,"missed":29,"extra":15,"hidden":0,"route":0,"first":2},"astra63.A1":{"iou":0.19,"f1":15.3,"placed":2,"links":0,"openings":0,"valid":4,"minutes":20.3,"footprint":0.686,"error":15.5,"missed":26,"extra":17,"hidden":1,"route":4,"first":2},"astra63.A2":{"iou":0.317,"f1":36.5,"placed":7,"links":1,"openings":0,"valid":4,"minutes":20.6,"footprint":0.595,"error":34.2,"missed":21,"extra":11,"hidden":2,"route":4,"first":7},"astra63.A3":{"iou":0.163,"f1":12.0,"placed":4,"links":0,"openings":0,"valid":4,"minutes":21.2,"footprint":0.544,"error":39.4,"missed":27,"extra":14,"hidden":0,"route":4,"first":4},"astra63.A4":{"iou":0.16,"f1":12.0,"placed":4,"links":0,"openings":0,"valid":4,"minutes":22.5,"footprint":0.548,"error":38.9,"missed":27,"extra":14,"hidden":0,"route":4,"first":4},"astra63.fixed":{"iou":0.161,"f1":12.0,"placed":4,"links":0,"openings":0,"valid":4,"minutes":22.7,"footprint":0.536,"error":40.3,"missed":27,"extra":14,"hidden":0,"route":4,"first":4},"astra6.A1":{"iou":0.242,"f1":12.4,"placed":0,"links":0,"openings":0,"valid":4,"minutes":6.2,"footprint":0.675,"error":20.2,"missed":27,"extra":20,"hidden":0,"route":4,"first":0},"astra6.A2":{"iou":0.254,"f1":34.5,"placed":6,"links":1,"openings":0,"valid":4,"minutes":7.9,"footprint":0.573,"error":31.9,"missed":23,"extra":10,"hidden":0,"route":4,"first":6},"astra6.A3":{"iou":0.2,"f1":11.1,"placed":2,"links":0,"openings":0,"valid":4,"minutes":9.9,"footprint":0.489,"error":44.4,"missed":28,"extra":14,"hidden":0,"route":3,"first":2},"astra6.A4":{"iou":0.207,"f1":15.3,"placed":2,"links":0,"openings":0,"valid":4,"minutes":9.4,"footprint":0.483,"error":45.3,"missed":27,"extra":13,"hidden":0,"route":3,"first":2},"astra6.fixed":{"iou":0.207,"f1":15.3,"placed":2,"links":0,"openings":0,"valid":4,"minutes":8.8,"footprint":0.483,"error":45.3,"missed":27,"extra":13,"hidden":0,"route":3,"first":2},"sol.A1":{"iou":0.188,"f1":10.8,"placed":0,"links":0,"openings":0,"valid":4,"minutes":1.6,"footprint":0.627,"error":25.4,"missed":27,"extra":20,"hidden":0,"route":3,"first":0},"sol.A2":{"iou":0.234,"f1":16.9,"placed":0,"links":0,"openings":0,"valid":4,"minutes":2.1,"footprint":0.628,"error":29.3,"missed":26,"extra":17,"hidden":1,"route":4,"first":0},"sol.A3":{"iou":0.166,"f1":3.8,"placed":0,"links":0,"openings":0,"valid":4,"minutes":2.0,"footprint":0.543,"error":40.3,"missed":29,"extra":17,"hidden":0,"route":3,"first":0},"sol.A4":{"iou":0.167,"f1":15.0,"placed":2,"links":0,"openings":0,"valid":4,"minutes":1.9,"footprint":0.511,"error":44.2,"missed":26,"extra":13,"hidden":0,"route":4,"first":2},"sol.fixed":{"iou":0.171,"f1":8.3,"placed":0,"links":0,"openings":0,"valid":4,"minutes":2.0,"footprint":0.591,"error":35.4,"missed":28,"extra":17,"hidden":0,"route":3,"first":0}}},"8":{"photos":32,"links":23,"eligible":13,"hidden":11,"positions":32,"rows":{"T1":{"iou":0.313,"f1":44.4,"placed":16,"links":2,"openings":0,"valid":4,"minutes":0.2,"footprint":0.607,"error":32.3,"missed":20,"extra":9,"hidden":0,"route":0,"first":9},"T2":{"iou":0.313,"f1":44.4,"placed":16,"links":2,"openings":0,"valid":4,"minutes":0.3,"footprint":0.607,"error":32.3,"missed":20,"extra":9,"hidden":0,"route":0,"first":9},"astra63.A1":{"iou":0.22,"f1":17.2,"placed":1,"links":0,"openings":0,"valid":4,"minutes":14.8,"footprint":0.734,"error":15.6,"missed":25,"extra":20,"hidden":0,"route":4,"first":0},"astra63.A2":{"iou":0.369,"f1":36.7,"placed":7,"links":1,"openings":1,"valid":4,"minutes":16.9,"footprint":0.712,"error":15.0,"missed":21,"extra":16,"hidden":0,"route":4,"first":3},"astra63.A3":{"iou":0.342,"f1":30.4,"placed":9,"links":3,"openings":3,"valid":4,"minutes":16.3,"footprint":0.696,"error":15.1,"missed":23,"extra":18,"hidden":0,"route":4,"first":4},"astra63.A4":{"iou":0.312,"f1":26.2,"placed":8,"links":3,"openings":3,"valid":4,"minutes":16.4,"footprint":0.695,"error":14.9,"missed":24,"extra":19,"hidden":0,"route":4,"first":4},"astra63.fixed":{"iou":0.311,"f1":26.2,"placed":8,"links":3,"openings":3,"valid":4,"minutes":17.1,"footprint":0.694,"error":14.7,"missed":24,"extra":19,"hidden":0,"route":4,"first":4},"astra6.A1":{"iou":0.341,"f1":41.1,"placed":9,"links":1,"openings":1,"valid":4,"minutes":6.4,"footprint":0.702,"error":20.2,"missed":20,"extra":15,"hidden":0,"route":4,"first":3},"astra6.A2":{"iou":0.295,"f1":35.0,"placed":8,"links":4,"openings":1,"valid":3,"minutes":11.7,"footprint":0.542,"error":38.2,"missed":22,"extra":12,"hidden":0,"route":3,"first":3},"astra6.A3":{"iou":0.318,"f1":29.7,"placed":10,"links":1,"openings":1,"valid":4,"minutes":9.1,"footprint":0.644,"error":24.6,"missed":23,"extra":17,"hidden":0,"route":4,"first":4},"astra6.A4":{"iou":0.33,"f1":29.7,"placed":9,"links":1,"openings":1,"valid":4,"minutes":10.9,"footprint":0.653,"error":22.4,"missed":23,"extra":17,"hidden":0,"route":4,"first":4},"astra6.fixed":{"iou":0.318,"f1":29.7,"placed":10,"links":1,"openings":1,"valid":4,"minutes":9.2,"footprint":0.644,"error":24.6,"missed":23,"extra":17,"hidden":0,"route":4,"first":4},"sol.A1":{"iou":0.25,"f1":22.8,"placed":6,"links":1,"openings":1,"valid":4,"minutes":2.0,"footprint":0.68,"error":26.1,"missed":24,"extra":19,"hidden":0,"route":4,"first":2},"sol.A2":{"iou":0.387,"f1":38.8,"placed":8,"links":1,"openings":1,"valid":4,"minutes":2.9,"footprint":0.677,"error":21.0,"missed":21,"extra":15,"hidden":1,"route":3,"first":3},"sol.A3":{"iou":0.355,"f1":42.4,"placed":10,"links":3,"openings":3,"valid":4,"minutes":2.8,"footprint":0.675,"error":22.3,"missed":21,"extra":13,"hidden":0,"route":4,"first":4},"sol.A4":{"iou":0.312,"f1":38.6,"placed":8,"links":1,"openings":0,"valid":4,"minutes":3.1,"footprint":0.671,"error":19.4,"missed":21,"extra":13,"hidden":0,"route":4,"first":3},"sol.fixed":{"iou":0.331,"f1":36.1,"placed":8,"links":3,"openings":3,"valid":4,"minutes":2.7,"footprint":0.68,"error":15.4,"missed":22,"extra":14,"hidden":0,"route":4,"first":4}}},"16":{"photos":64,"links":23,"eligible":20,"hidden":6,"positions":64,"rows":{"T1":{"iou":0.301,"f1":36.1,"placed":23,"links":2,"openings":0,"valid":4,"minutes":0.4,"footprint":0.737,"error":14.7,"missed":21,"extra":13,"hidden":0,"route":0,"first":7},"T2":{"iou":0.301,"f1":36.1,"placed":23,"links":2,"openings":0,"valid":4,"minutes":0.7,"footprint":0.737,"error":14.7,"missed":21,"extra":13,"hidden":0,"route":0,"first":7},"astra63.A1":{"iou":0.478,"f1":54.3,"placed":38,"links":9,"openings":7,"valid":4,"minutes":23.2,"footprint":0.786,"error":11.9,"missed":15,"extra":13,"hidden":0,"route":4,"first":10},"astra63.A2":{"iou":0.482,"f1":49.6,"placed":31,"links":9,"openings":8,"valid":4,"minutes":24.1,"footprint":0.809,"error":4.1,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"astra63.A3":{"iou":0.47,"f1":49.6,"placed":31,"links":9,"openings":9,"valid":4,"minutes":18.0,"footprint":0.784,"error":5.8,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"astra63.A4":{"iou":0.462,"f1":46.1,"placed":31,"links":9,"openings":9,"valid":4,"minutes":18.1,"footprint":0.773,"error":7.7,"missed":17,"extra":15,"hidden":0,"route":4,"first":8},"astra63.fixed":{"iou":0.467,"f1":46.1,"placed":31,"links":9,"openings":9,"valid":4,"minutes":18.0,"footprint":0.774,"error":7.3,"missed":17,"extra":15,"hidden":0,"route":4,"first":8},"astra6.A1":{"iou":0.345,"f1":34.4,"placed":18,"links":4,"openings":3,"valid":4,"minutes":10.2,"footprint":0.779,"error":11.8,"missed":22,"extra":21,"hidden":0,"route":4,"first":4},"astra6.A2":{"iou":0.494,"f1":46.1,"placed":31,"links":9,"openings":8,"valid":4,"minutes":16.4,"footprint":0.781,"error":6.3,"missed":17,"extra":15,"hidden":0,"route":4,"first":8},"astra6.A3":{"iou":0.473,"f1":50.7,"placed":31,"links":9,"openings":8,"valid":4,"minutes":17.3,"footprint":0.799,"error":8.3,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"astra6.A4":{"iou":0.471,"f1":51.5,"placed":31,"links":9,"openings":8,"valid":4,"minutes":16.6,"footprint":0.793,"error":8.3,"missed":16,"extra":13,"hidden":0,"route":4,"first":8},"astra6.fixed":{"iou":0.473,"f1":50.7,"placed":31,"links":9,"openings":8,"valid":4,"minutes":16.9,"footprint":0.799,"error":8.3,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"sol.A1":{"iou":0.35,"f1":25.0,"placed":16,"links":4,"openings":4,"valid":4,"minutes":2.5,"footprint":0.735,"error":15.4,"missed":25,"extra":25,"hidden":0,"route":4,"first":4},"sol.A2":{"iou":0.308,"f1":28.1,"placed":16,"links":4,"openings":3,"valid":3,"minutes":4.2,"footprint":0.549,"error":27.9,"missed":24,"extra":16,"hidden":0,"route":2,"first":4},"sol.A3":{"iou":0.426,"f1":47.9,"placed":31,"links":9,"openings":7,"valid":4,"minutes":3.8,"footprint":0.769,"error":5.8,"missed":17,"extra":14,"hidden":0,"route":4,"first":8},"sol.A4":{"iou":0.399,"f1":45.7,"placed":31,"links":8,"openings":5,"valid":4,"minutes":3.9,"footprint":0.771,"error":5.7,"missed":17,"extra":15,"hidden":0,"route":4,"first":8},"sol.fixed":{"iou":0.428,"f1":47.9,"placed":31,"links":9,"openings":3,"valid":4,"minutes":3.9,"footprint":0.77,"error":6.1,"missed":17,"extra":14,"hidden":0,"route":4,"first":8}}},"all":{"photos":95,"links":23,"eligible":22,"hidden":4,"positions":95,"rows":{"T1":{"iou":0.393,"f1":47.2,"placed":36,"links":4,"openings":0,"valid":4,"minutes":0.7,"footprint":0.723,"error":17.5,"missed":17,"extra":17,"hidden":0,"route":0,"first":8},"T2":{"iou":0.393,"f1":47.2,"placed":36,"links":4,"openings":0,"valid":4,"minutes":1.3,"footprint":0.723,"error":17.5,"missed":17,"extra":17,"hidden":0,"route":0,"first":8},"astra63.A1":{"iou":0.494,"f1":59.3,"placed":60,"links":9,"openings":7,"valid":4,"minutes":24.2,"footprint":0.755,"error":15.8,"missed":13,"extra":11,"hidden":0,"route":4,"first":11},"astra63.A2":{"iou":0.571,"f1":60.8,"placed":65,"links":10,"openings":9,"valid":4,"minutes":29.8,"footprint":0.807,"error":7.8,"missed":12,"extra":13,"hidden":0,"route":4,"first":12},"astra63.A3":{"iou":0.624,"f1":66.4,"placed":62,"links":12,"openings":12,"valid":4,"minutes":26.1,"footprint":0.819,"error":4.0,"missed":11,"extra":9,"hidden":0,"route":4,"first":11},"astra63.A4":{"iou":0.627,"f1":70.0,"placed":62,"links":13,"openings":12,"valid":4,"minutes":26.6,"footprint":0.82,"error":3.8,"missed":10,"extra":8,"hidden":0,"route":4,"first":11},"astra63.fixed":{"iou":0.626,"f1":66.4,"placed":62,"links":12,"openings":12,"valid":4,"minutes":27.3,"footprint":0.819,"error":3.9,"missed":11,"extra":9,"hidden":0,"route":4,"first":11},"astra6.A1":{"iou":0.322,"f1":39.8,"placed":24,"links":4,"openings":1,"valid":4,"minutes":10.4,"footprint":0.729,"error":15.0,"missed":21,"extra":19,"hidden":0,"route":4,"first":5},"astra6.A2":{"iou":0.45,"f1":45.0,"placed":47,"links":9,"openings":7,"valid":4,"minutes":15.9,"footprint":0.788,"error":3.7,"missed":17,"extra":15,"hidden":0,"route":4,"first":8},"astra6.A3":{"iou":0.456,"f1":48.6,"placed":47,"links":9,"openings":7,"valid":4,"minutes":19.3,"footprint":0.764,"error":5.1,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"astra6.A4":{"iou":0.477,"f1":48.6,"placed":47,"links":9,"openings":7,"valid":4,"minutes":17.8,"footprint":0.77,"error":4.6,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"astra6.fixed":{"iou":0.477,"f1":48.6,"placed":47,"links":9,"openings":7,"valid":4,"minutes":17.7,"footprint":0.77,"error":4.6,"missed":16,"extra":14,"hidden":0,"route":4,"first":8},"sol.A1":{"iou":0.309,"f1":22.2,"placed":16,"links":1,"openings":0,"valid":4,"minutes":2.8,"footprint":0.714,"error":5.7,"missed":25,"extra":23,"hidden":0,"route":4,"first":4},"sol.A2":{"iou":0.48,"f1":48.3,"placed":47,"links":9,"openings":8,"valid":4,"minutes":4.9,"footprint":0.786,"error":5.5,"missed":16,"extra":16,"hidden":0,"route":4,"first":8},"sol.A3":{"iou":0.488,"f1":55.0,"placed":52,"links":9,"openings":6,"valid":4,"minutes":4.9,"footprint":0.792,"error":6.9,"missed":14,"extra":14,"hidden":0,"route":4,"first":8},"sol.A4":{"iou":0.464,"f1":48.3,"placed":47,"links":9,"openings":8,"valid":4,"minutes":5.1,"footprint":0.775,"error":6.3,"missed":16,"extra":15,"hidden":0,"route":4,"first":8},"sol.fixed":{"iou":0.439,"f1":37.5,"placed":41,"links":6,"openings":4,"valid":4,"minutes":4.9,"footprint":0.777,"error":2.3,"missed":20,"extra":19,"hidden":0,"route":4,"first":8}}}}}</script>
+<script>(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const scores = JSON.parse(byId("scores").textContent);
+  const models = {astra63: "GPT-6.3 Astra Max", astra6: "GPT-6 Astra Max", sol: "GPT-6.2 Sol Medium"};
+  const tools = {T1: "Global plan", T2: "Local check"};
+  const arms = {A1: "Photos alone", A2: "Geometry", A3: "Plan review", A4: "Active check", fixed: "Fixed query"};
+  const sizes = ["4", "8", "16", "all"];
+  const compact = window.matchMedia("(max-width: 860px)");
+  const state = {dataset: "ZInD", budget: "all", compare: "pipelines", report: "scores"};
+  const query = new URLSearchParams(location.search);
+  const buttons = document.querySelectorAll("#results button");
+  const table = byId("comparison");
+
+  function add(parent, tag, text, scope) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (scope) node.scope = scope;
+    parent.append(node);
+    return node;
+  }
+
+  const code = key => key === "fixed" ? "F" : key;
+  function groups(byModel) {
+    const baseline = ["Tools only", Object.keys(tools).map(key => [key, tools[key], key])];
+    if (byModel) {
+      return [baseline, ...Object.keys(arms).map(arm => [
+        code(arm) + " · " + arms[arm],
+        Object.keys(models).map(m => [m + "." + arm, models[m]])
+      ])];
+    }
+    return [baseline, ...Object.keys(models).map(m => [
+      models[m], Object.keys(arms).map(arm => [m + "." + arm, arms[arm], code(arm)])
+    ])];
+  }
+
+  const ratio = total => n => n + " / " + total;
+  const overlap = n => n.toFixed(3);
+  const percent = n => n.toFixed(1) + "%";
+  function columns(group, series) {
+    // Rows share all denominators within a column. Rank displayed values only.
+    if (series) return ["iou", "first"].flatMap(key => sizes.map(size => ({
+      label: size === "all" ? "All" : size, key, size,
+      format: key === "iou" ? overlap : ratio(16)
+    })));
+    const valid = {label: "Valid", key: "valid", format: ratio(4), unranked: true};
+    if (state.report === "rooms") return [
+      {label: "Footprint IoU ↑", key: "footprint", format: overlap},
+      {label: "Area error ↓", key: "error", format: percent, lower: true},
+      {label: "Missed ↓", key: "missed", lower: true},
+      {label: "Extra ↓", key: "extra", lower: true},
+      {label: "Hidden found ↑", key: "hidden", format: ratio(group.hidden)},
+      {label: "64 cm route ↑", key: "route", format: ratio(4)}, valid
+    ];
+    return [
+      {label: "Room IoU ↑", key: "iou", format: overlap},
+      {label: "Room F1 ↑", key: "f1", format: percent},
+      {label: "Placed ↑", key: "placed", format: ratio(group.photos)},
+      {label: "Links ↑", key: "links", format: ratio(group.links)},
+      {label: "Openings ↑", key: "openings", format: ratio(group.links)},
+      valid, {label: "Min / home", key: "minutes", format: n => n.toFixed(1), unranked: true}
+    ];
+  }
+
+  function heading(byModel, series, fields) {
+    const head = add(table, "thead");
+    let line = add(head, "tr");
+    const left = byModel ? ["Pipeline", "Model or tool"] : ["Source", "Method"];
+    for (const label of compact.matches ? left.slice(1) : left) {
+      const cell = add(line, "th", label, "col");
+      cell.className = "left";
+      if (series) cell.rowSpan = 2;
+    }
+    if (series) {
+      for (const label of ["Room IoU ↑", "Original four placed ↑"]) {
+        add(line, "th", label, "colgroup").colSpan = 4;
+      }
+      line = add(head, "tr");
+    }
+    for (const field of fields) add(line, "th", field.label, "col");
+  }
+
+  function shade(cells, lower) {
+    const distinct = [...new Set(cells.map(c => c.value))].sort((a, b) => lower ? a - b : b - a);
+    if (distinct.length < 2) return;
+    for (const {cell, value} of cells) {
+      const rank = distinct.indexOf(value) + 1;
+      if (rank > 3) continue;
+      cell.dataset.rank = rank;
+      const tie = cells.filter(c => c.value === value).length > 1;
+      cell.setAttribute("aria-description", (tie ? "Tied for rank " : "Rank ") + rank +
+        (state.compare === "agents" ? " within this pipeline" : " in this column"));
+    }
+  }
+
+  function render() {
+    const byModel = state.compare === "agents", series = state.report === "photos";
+    const family = scores[state.dataset], group = family[series ? "all" : state.budget];
+    const real = state.dataset === "ZInD";
+    const fields = columns(group, series);
+    const cells = fields.map(() => []);
+    table.replaceChildren();
+    heading(byModel, series, fields);
+    for (const [index, [name, entries]] of groups(byModel).entries()) {
+      const body = add(table, "tbody");
+      if (compact.matches) {
+        add(add(body, "tr"), "th", name, "rowgroup").colSpan = fields.length + 1;
+      }
+      for (const [i, [key, label, short]] of entries.entries()) {
+        const line = add(body, "tr");
+        if (!i && !compact.matches) add(line, "th", name, "rowgroup").rowSpan = entries.length;
+        const title = add(line, "th", undefined, "row");
+        if (short) add(title, "span", short);
+        title.append(label);
+        fields.forEach(({key: metric, size, format, unranked}, j) => {
+          const value = (size ? family[size] : group).rows[key][metric];
+          const cell = add(line, "td", format ? format(value) : value);
+          if (metric === "valid" && value < 4) cell.className = "incomplete";
+          if (!unranked && (!byModel || index > 0)) cells[j].push({cell, value});
+        });
+      }
+      if (byModel) cells.forEach((column, j) => shade(column.splice(0), fields[j].lower));
+    }
+    if (!byModel) cells.forEach((column, j) => shade(column, fields[j].lower));
+
+    byId("counts").hidden = series;
+    byId("ranking").textContent = "Top three " + (byModel ? "within each pipeline" : "per column") +
+      " · Darker is better · Ties share a shade";
+    byId("sample").textContent = "4 " + (real ? "real homes" : "synthetic homes") + " · " +
+      group.photos + (real ? " panorama crops" : " perspective views") + " · " +
+      group.positions + " camera positions" + (series ? " in the full sets" :
+        " · " + group.eligible + " of " + group.links + " links have photos on both sides");
+    byId("explanation").textContent = {
+      scores: "Each home counts equally in room IoU and F1. Placed counts correctly assigned photos. " +
+        "Openings require a correct link, photos on both sides and a matching location and angle.",
+      rooms: "Footprint IoU measures total floor overlap. Area error is the mean absolute percentage error. " +
+        "Missed and extra rooms are totals. Hidden rooms have no input camera. The route test moves a " +
+        "64 cm square through every proposed room. A single room can pass without a door.",
+      photos: "The rightmost columns count correct placements of the same four photos per home at every input size. " +
+        (real ? "Above 16, the new crops add directions at existing camera positions." :
+          "Above 16, the additional views bring new camera positions.")
+    }[state.report];
+    table.setAttribute("aria-label", state.dataset + " · " +
+      (series ? "Across photo counts" : (state.budget === "all" ? "All" : state.budget) + " photos") +
+      (byModel ? " · Models within each pipeline" : " · Pipelines"));
+    for (const button of buttons) {
+      const key = Object.keys(button.dataset)[0];
+      button.setAttribute("aria-pressed", String(button.dataset[key] === state[key]));
+    }
+  }
+
+  for (const button of buttons) {
+    const key = Object.keys(button.dataset)[0], value = button.dataset[key];
+    if (query.get(key) === value) state[key] = value;
+    button.addEventListener("click", () => {
+      state[key] = value;
+      render();
+      if (location.protocol !== "file:") {
+        history.replaceState(null, "", "?" + new URLSearchParams(state) + location.hash);
+      }
+    });
+  }
+  compact.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
